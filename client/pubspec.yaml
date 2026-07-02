@@ -30,18 +30,26 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
+  
+  # WebView for 3D avatar
+  flutter_inappwebview: ^6.1.5
+  
+  # LLM API calls
+  http: ^1.2.0
+  
+  # Native speech recognition (no Whisper needed)
+  speech_to_text: ^7.0.0
+  
+  # Native text to speech (no Kokoro needed)
+  flutter_tts: ^4.0.2
+  
+  # Settings storage
+  shared_preferences: ^2.2.3
+  
+  # Permissions
+  permission_handler: ^11.3.1
+  
   cupertino_icons: ^1.0.8
-  web_socket_channel: ^3.0.3
-  flutter_inappwebview: ^6.2.0-beta.2
-  record: ^7.1.1
-  just_audio: ^0.10.6
-  permission_handler: ^12.0.3
-  provider: ^6.1.5+1
-  shared_preferences: ^2.5.5
-  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

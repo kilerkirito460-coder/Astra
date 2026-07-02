@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
@@ -37,36 +36,57 @@ class AppRoot extends StatefulWidget {
 }
 
 class _AppRootState extends State<AppRoot> {
-  String _serverUrl = 'ws://localhost:8765/ws';
-  bool _settingsLoaded = false;
+  String _apiKey = '';
+  String _model = 'llama-3.3-70b-versatile';
+  String _baseUrl = 'https://api.groq.com/openai/v1';
+  bool _loaded = false;
 
   @override
   void initState() {
     super.initState();
-    _loadSettings();
-    _requestPermissions();
+    _load();
   }
 
-  Future<void> _loadSettings() async {
+  Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      _serverUrl = prefs.getString('server_url') ?? 'ws://localhost:8765/ws';
-      _settingsLoaded = true;
+      _apiKey  = prefs.getString('api_key')  ?? '';
+      _model   = prefs.getString('model')    ?? 'llama-3.3-70b-versatile';
+      _baseUrl = prefs.getString('base_url') ?? 'https://api.groq.com/openai/v1';
+      _loaded  = true;
     });
-  }
-
-  Future<void> _requestPermissions() async {
-    await Permission.microphone.request();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_settingsLoaded) {
+    if (!_loaded) {
       return const Scaffold(
         backgroundColor: Color(0xFFD9EDE2),
         body: Center(child: CircularProgressIndicator()),
       );
     }
-    return HomeScreen(serverUrl: _serverUrl);
+
+    // First launch — no API key yet
+    if (_apiKey.isEmpty) {
+      return SettingsScreen(
+        apiKey: _apiKey,
+        model: _model,
+        baseUrl: _baseUrl,
+        isFirstLaunch: true,
+        onSave: (key, model, url) {
+          setState(() {
+            _apiKey  = key;
+            _model   = model;
+            _baseUrl = url;
+          });
+        },
+      );
+    }
+
+    return HomeScreen(
+      apiKey: _apiKey,
+      model: _model,
+      baseUrl: _baseUrl,
+    );
   }
 }
